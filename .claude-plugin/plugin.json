@@ -1,0 +1,10 @@
+{
+  "name": "legal-platform",
+  "version": "1.0.0",
+  "description": "Make websites, web apps, SaaS, CRMs, e-commerce stores, marketplaces and mobile apps legally publishable: privacy policy, terms, cookie banner and consent, imprint, marketing consent and unsubscribe, data retention, data access and deletion, accessibility (WCAG 2.2, EAA), dark patterns, logo and licence checks (images, fonts, code), honest security claims and AI disclosures, with an audit that cites file:line evidence (GDPR, ePrivacy, CCPA and US state laws, UK, DSA, AI Act).",
+  "author": { "name": "Nexuss05", "url": "https://github.com/Nexuss05" },
+  "homepage": "https://github.com/Nexuss05/legal-platform-skill",
+  "repository": "https://github.com/Nexuss05/legal-platform-skill",
+  "license": "MIT",
+  "keywords": ["legal", "compliance", "gdpr", "ccpa", "privacy-policy", "terms-of-service", "cookie-banner", "cookie-consent", "accessibility", "wcag", "eaa", "can-spam", "dark-patterns", "licenses", "skill"]
+}

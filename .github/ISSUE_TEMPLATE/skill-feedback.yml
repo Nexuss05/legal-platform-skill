@@ -1,0 +1,53 @@
+name: Skill feedback
+description: Something in the skill was wrong, missing, outdated or unhelpful.
+title: "[Feedback] <category>: <short summary>"
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Please don't include private code, company or customer names, personal data or credentials.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - False positive (flagged something that is fine)
+        - Missed issue (a regulator, platform or lawyer raised something the skill didn't flag)
+        - Outdated law, deadline or threshold
+        - Wrong or harmful fix
+        - Template problem (privacy policy, terms, cookie banner, email footer…)
+        - Missing coverage (country, law, platform type, framework)
+        - Script problem (legal_scan, contrast_check, license_scan, browser checks)
+        - Too noisy / not actionable
+        - Install or trigger problem
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: area
+    attributes:
+      label: Law, area or section
+      placeholder: "e.g. GDPR art. 7, cookies.md › banner rules, CAN-SPAM, WCAG 2.5.8"
+  - type: input
+    id: jurisdiction
+    attributes:
+      label: Country or state
+      placeholder: "e.g. Italy, Germany, California, UK"
+  - type: textarea
+    id: said
+    attributes:
+      label: What the skill said or did
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened (with a source if you have one)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version and agent
+      placeholder: "e.g. 1.0.0, Claude Code / Codex / Cursor"

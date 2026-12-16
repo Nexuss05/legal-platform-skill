@@ -1,0 +1,23 @@
+<!--
+TEMPLATE: footer for MARKETING emails (newsletters, promotions). Not needed in purely transactional emails.
+Also send these headers (RFC 8058) — the URL must accept POST "List-Unsubscribe=One-Click" and unsubscribe immediately:
+  List-Unsubscribe: <https://[[DOMAIN]]/u/{{token}}>, <mailto:unsubscribe@[[DOMAIN]]?subject=unsubscribe-{{token}}>
+  List-Unsubscribe-Post: List-Unsubscribe=One-Click
+{{token}} = unguessable per-recipient, per-list token. Process unsubscribes within 48 hours (Gmail/Yahoo), suppress everywhere.
+Colours below pass WCAG AA on white (#595959 on #ffffff = 7.0:1).
+-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#595959;">
+  <tr>
+    <td style="padding:24px 16px;border-top:1px solid #dddddd;">
+      <p style="margin:0 0 8px;">You're receiving this email because you subscribed to [[BRAND]] news at [[DOMAIN]]{{#if signup_date}} on {{signup_date}}{{/if}}.</p>
+      <p style="margin:0 0 8px;">
+        <a href="https://[[DOMAIN]]/u/{{token}}" style="color:#1a4fd6;text-decoration:underline;">Unsubscribe</a>
+        &nbsp;·&nbsp;
+        <a href="https://[[DOMAIN]]/preferences/{{token}}" style="color:#1a4fd6;text-decoration:underline;">Manage preferences</a>
+        &nbsp;·&nbsp;
+        <a href="https://[[DOMAIN]]/privacy" style="color:#1a4fd6;text-decoration:underline;">Privacy policy</a>
+      </p>
+      <p style="margin:0;">[[LEGAL_ENTITY]] · [[STREET]], [[POSTCODE]] [[CITY]], [[COUNTRY]] · VAT [[VAT_NUMBER]]</p>
+    </td>
+  </tr>
+</table>

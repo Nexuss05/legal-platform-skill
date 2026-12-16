@@ -1,0 +1,4 @@
+interface:
+  display_name: "Legal Platform"
+  short_description: "Make sites and apps legally publishable"
+  default_prompt: "Use $legal-platform to check that this project is legal to publish and fix what's missing."

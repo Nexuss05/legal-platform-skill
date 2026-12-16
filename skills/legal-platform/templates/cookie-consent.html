@@ -1,0 +1,298 @@
+<!--
+  Accessible cookie consent banner — no dependencies, ~18 KB unminified. Opt-in for everyone (valid in EU/UK and US).
+
+  HOW TO USE
+  1. Paste the <style> and <script> blocks before </body> (or move them to your CSS/JS files).
+  2. Edit CONFIG: version, policy URL, categories, cookie names to clear on withdrawal, optional endpoint.
+  3. Make every non-essential script inert until consent:
+       <script type="text/plain" data-category="analytics" data-src="https://www.googletagmanager.com/gtag/js?id=G-XXXX"></script>
+       <script type="text/plain" data-category="analytics">/* inline code */</script>
+  4. Replace embeds with click-to-load placeholders:
+       <div class="cc-embed" data-category="marketing" data-embed="https://www.youtube-nocookie.com/embed/VIDEO_ID"
+            data-title="Video title" data-provider="YouTube"></div>
+  5. Footer link on every page:  <a href="#" onclick="openCookieSettings();return false;">Cookie settings</a>
+  6. If you use Google tags: put the Consent Mode v2 "default denied" snippet (references/cookies.md §5)
+     BEFORE any Google tag. This banner calls gtag('consent','update',…) for you.
+  7. Test with scripts/browser/consent-precheck.js: nothing non-essential before consent or after "Reject all".
+
+  Behaviour: "Reject all" and "Accept all" have equal weight; the X and Escape = reject; categories unticked by default;
+  choice stored in a first-party cookie (12 months; refusals re-asked after 6 months); new CONFIG.version re-asks;
+  Global Privacy Control keeps marketing off unless the user turns it on explicitly; withdrawal clears known
+  cookies and reloads so loaded scripts stop.
+-->
+<style>
+  .cc-banner{position:fixed;inset:auto 1rem 1rem 1rem;z-index:2147483000;max-width:44rem;margin:0 auto;background:#fff;color:#1d1d1f;
+    border:1px solid #c7c7cc;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.18);padding:1.25rem 1.25rem 1rem;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .cc-banner h2{margin:0 2.5rem .5rem 0;font-size:1.125rem;line-height:1.3}
+  .cc-banner p{margin:0 0 1rem}
+  .cc-banner a,.cc-dialog a{color:#0a58ca;text-decoration:underline}
+  .cc-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+  .cc-btn{flex:1 1 9rem;min-height:44px;padding:.625rem 1rem;border-radius:8px;border:2px solid #1d1d1f;background:#1d1d1f;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+  .cc-btn.cc-secondary{background:#fff;color:#1d1d1f}
+  .cc-close{position:absolute;top:.5rem;right:.5rem;width:44px;height:44px;border:0;background:transparent;color:#1d1d1f;font-size:1.5rem;line-height:1;cursor:pointer;border-radius:8px}
+  .cc-btn:focus-visible,.cc-close:focus-visible,.cc-dialog input:focus-visible,.cc-embed button:focus-visible,.cc-banner a:focus-visible,.cc-dialog a:focus-visible{outline:3px solid #0a58ca;outline-offset:2px}
+  .cc-dialog{position:relative;max-width:40rem;width:calc(100% - 2rem);border:1px solid #c7c7cc;border-radius:12px;padding:1.25rem;color:#1d1d1f;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .cc-dialog::backdrop{background:rgba(0,0,0,.45)}
+  .cc-dialog h2{margin:0 2.5rem .5rem 0;font-size:1.25rem}
+  .cc-cat{border-top:1px solid #e5e5ea;padding:.75rem 0}
+  .cc-cat label{display:flex;gap:.75rem;align-items:flex-start;font-weight:600;cursor:pointer}
+  .cc-cat input{width:24px;height:24px;margin:0;flex:none;accent-color:#1d1d1f}
+  .cc-cat p{margin:.25rem 0 0 2.25rem;font-weight:400;color:#3a3a3c}
+  .cc-note{background:#f2f2f7;border-radius:8px;padding:.5rem .75rem;margin:0 0 .75rem;color:#3a3a3c}
+  .cc-embed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;min-height:200px;padding:1rem;background:#f2f2f7;border:1px solid #c7c7cc;border-radius:8px;text-align:center;color:#1d1d1f}
+  .cc-embed button{min-height:44px;padding:.5rem 1rem;border-radius:8px;border:2px solid #1d1d1f;background:#fff;color:#1d1d1f;font:inherit;font-weight:600;cursor:pointer}
+  @media (prefers-reduced-motion:no-preference){.cc-banner{animation:cc-in .2s ease-out}@keyframes cc-in{from{transform:translateY(12px);opacity:0}}}
+</style>
+
+<script>
+(function () {
+  'use strict';
+  var CONFIG = {
+    version: '2026-12-01',                 // change when categories, vendors or purposes change → everyone is asked again
+    cookieName: 'cc_consent',
+    policyUrl: '/cookie-policy',
+    endpoint: null,                        // e.g. '/api/consent' to keep a server-side record (POST JSON); null = cookie only
+    maxAgeDays: 365,                       // renew consent yearly
+    refusalMaxAgeDays: 182,                // don't re-ask a refusal before ~6 months (Garante/CNIL)
+    categories: {                          // keys used in data-category="…"
+      preferences: { clear: [] },
+      analytics:   { clear: ['_ga', '_gid', '_gat', '_pk_', 'ph_', 'mp_', 'amp_', '_hj', '_clck', '_clsk'] },
+      marketing:   { clear: ['_fbp', '_fbc', '_gcl', '_uet', '_ttp', 'li_', '_pin_'] }
+    },
+    texts: {
+      en: {
+        title: 'Your privacy choices',
+        body: 'We use necessary cookies to run this site. With your consent we also use cookies for preferences, analytics and marketing. You can change your choice at any time in "Cookie settings" at the bottom of every page.',
+        policy: 'Cookie policy', reject: 'Reject all', customize: 'Customize', accept: 'Accept all', close: 'Close and reject',
+        dialogTitle: 'Cookie settings', save: 'Save choices', closeDialog: 'Close',
+        gpc: 'Your browser sends a Global Privacy Control signal, so marketing cookies stay off unless you switch them on here.',
+        cat: {
+          necessary: ['Necessary', 'Needed for the site to work (security, login, your cookie choice). Always on.'],
+          preferences: ['Preferences', 'Remember choices such as language or region.'],
+          analytics: ['Analytics', 'Help us understand how the site is used, in aggregate.'],
+          marketing: ['Marketing', 'Measure ads and show relevant ads on other sites.']
+        },
+        embed: 'This content is hosted by {p}, which may set cookies and receive your IP address.', load: 'Load content from {p}'
+      },
+      it: {
+        title: 'Le tue scelte sulla privacy',
+        body: 'Usiamo cookie necessari al funzionamento del sito. Con il tuo consenso usiamo anche cookie di preferenza, statistici e di marketing. Puoi cambiare scelta in qualsiasi momento da "Impostazioni cookie" in fondo a ogni pagina.',
+        policy: 'Cookie policy', reject: 'Rifiuta tutti', customize: 'Personalizza', accept: 'Accetta tutti', close: 'Chiudi e rifiuta',
+        dialogTitle: 'Impostazioni cookie', save: 'Salva le scelte', closeDialog: 'Chiudi',
+        gpc: 'Il tuo browser invia il segnale Global Privacy Control: i cookie di marketing restano disattivati a meno che tu non li attivi qui.',
+        cat: {
+          necessary: ['Necessari', 'Servono al funzionamento del sito (sicurezza, accesso, la tua scelta sui cookie). Sempre attivi.'],
+          preferences: ['Preferenze', 'Ricordano scelte come lingua o area geografica.'],
+          analytics: ['Statistici', 'Ci aiutano a capire, in forma aggregata, come viene usato il sito.'],
+          marketing: ['Marketing', 'Misurano gli annunci e mostrano pubblicità pertinente su altri siti.']
+        },
+        embed: 'Questo contenuto è ospitato da {p}, che può impostare cookie e ricevere il tuo indirizzo IP.', load: 'Carica il contenuto da {p}'
+      }
+    }
+  };
+
+  var lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+  var T = CONFIG.texts[lang] || CONFIG.texts.en;
+  var CATS = Object.keys(CONFIG.categories);
+  var gpc = navigator.globalPrivacyControl === true;
+  var bannerEl = null, dialogEl = null, lastFocus = null;
+
+  function readConsent() {
+    var m = document.cookie.match(new RegExp('(?:^|; )' + CONFIG.cookieName + '=([^;]*)'));
+    if (!m) return null;
+    try { var c = JSON.parse(decodeURIComponent(m[1])); return c.v === CONFIG.version ? c : null; } catch (e) { return null; }
+  }
+
+  function uuid() {
+    return (crypto.randomUUID && crypto.randomUUID()) || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (ch) {
+      var r = Math.random() * 16 | 0; return (ch === 'x' ? r : (r & 3 | 8)).toString(16);
+    });
+  }
+
+  function writeConsent(choices, method) {
+    var prev = readConsent();
+    var record = { id: prev ? prev.id : uuid(), v: CONFIG.version, ts: new Date().toISOString(), c: choices, gpc: gpc, m: method };
+    var anyGranted = CATS.some(function (k) { return choices[k]; });
+    var days = anyGranted ? CONFIG.maxAgeDays : CONFIG.refusalMaxAgeDays;
+    document.cookie = CONFIG.cookieName + '=' + encodeURIComponent(JSON.stringify(record)) + '; Max-Age=' + days * 86400 +
+      '; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    if (CONFIG.endpoint) {
+      var body = JSON.stringify(Object.assign({ ua: navigator.userAgent.slice(0, 200), url: location.pathname }, record));
+      if (!(navigator.sendBeacon && navigator.sendBeacon(CONFIG.endpoint, new Blob([body], { type: 'application/json' })))) {
+        fetch(CONFIG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+      }
+    }
+    return { record: record, prev: prev };
+  }
+
+  function updateGoogleConsent(c) {
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('consent', 'update', {
+      analytics_storage: c.analytics ? 'granted' : 'denied',
+      ad_storage: c.marketing ? 'granted' : 'denied',
+      ad_user_data: c.marketing ? 'granted' : 'denied',
+      ad_personalization: c.marketing ? 'granted' : 'denied',
+      functionality_storage: c.preferences ? 'granted' : 'denied',
+      personalization_storage: c.preferences ? 'granted' : 'denied'
+    });
+  }
+
+  function activateScripts(c) {
+    document.querySelectorAll('script[type="text/plain"][data-category]').forEach(function (old) {
+      if (!c[old.dataset.category] || old.dataset.ccDone) return;
+      old.dataset.ccDone = '1';
+      var s = document.createElement('script');
+      for (var i = 0; i < old.attributes.length; i++) {
+        var a = old.attributes[i];
+        if (a.name !== 'type' && a.name !== 'data-src') s.setAttribute(a.name, a.value);
+      }
+      if (old.dataset.src) s.src = old.dataset.src; else s.text = old.text;
+      old.parentNode.insertBefore(s, old.nextSibling);
+    });
+    document.querySelectorAll('.cc-embed[data-category]').forEach(function (el) {
+      if (c[el.dataset.category]) loadEmbed(el); else renderEmbedPlaceholder(el);
+    });
+  }
+
+  function loadEmbed(el, byClick) {
+    if (el.dataset.ccLoaded) return;
+    el.dataset.ccLoaded = '1';
+    var f = document.createElement('iframe');
+    f.src = el.dataset.embed;
+    f.title = el.dataset.title || el.dataset.provider || 'Embedded content';
+    f.loading = 'lazy';
+    f.allow = 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+    f.style.cssText = 'width:100%;aspect-ratio:16/9;border:0';
+    el.replaceWith(f);
+    if (byClick) f.focus();  // keep keyboard users where they were
+  }
+
+  function renderEmbedPlaceholder(el) {
+    if (el.dataset.ccPlaceholder) return;
+    el.dataset.ccPlaceholder = '1';
+    var p = el.dataset.provider || 'a third party';
+    var text = document.createElement('p'); text.textContent = T.embed.replace('{p}', p);
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = T.load.replace('{p}', p);
+    btn.addEventListener('click', function () { loadEmbed(el, true); });  // explicit, one-off action for this item only
+    el.append(text, btn);
+  }
+
+  function clearCookies(category) {
+    var prefixes = CONFIG.categories[category].clear;
+    if (!prefixes.length) return;
+    var host = location.hostname.split('.');
+    var domains = [''];
+    for (var i = 0; i < host.length - 1; i++) domains.push('; Domain=.' + host.slice(i).join('.'));
+    document.cookie.split('; ').forEach(function (pair) {
+      var name = pair.split('=')[0];
+      if (prefixes.some(function (p) { return name.indexOf(p) === 0; })) {
+        domains.forEach(function (d) { document.cookie = name + '=; Max-Age=0; Path=/' + d; });
+      }
+    });
+    try { Object.keys(localStorage).forEach(function (k) { if (prefixes.some(function (p) { return k.indexOf(p) === 0; })) localStorage.removeItem(k); }); } catch (e) {}
+  }
+
+  function apply(choices, method) {
+    var res = writeConsent(choices, method);
+    updateGoogleConsent(choices);
+    var withdrawn = res.prev && CATS.some(function (k) { return res.prev.c[k] && !choices[k]; });
+    CATS.forEach(function (k) { if (!choices[k]) clearCookies(k); });
+    hideBanner();
+    if (dialogEl && dialogEl.open) dialogEl.close();
+    if (withdrawn) { location.reload(); return; }  // scripts already running can only be stopped by reloading
+    activateScripts(choices);
+    document.dispatchEvent(new CustomEvent('cookieconsent', { detail: choices }));
+  }
+
+  function all(value) {
+    var c = {}; CATS.forEach(function (k) { c[k] = value; });
+    if (value && gpc) c.marketing = false;  // GPC: "Accept all" doesn't switch marketing on; the user can do it in Customize
+    return c;
+  }
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function showBanner() {
+    if (bannerEl) return;
+    lastFocus = document.activeElement;
+    bannerEl = el('div', { 'class': 'cc-banner', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'cc-title', 'aria-describedby': 'cc-body', tabindex: '-1' });
+    var h = el('h2', { id: 'cc-title' }, T.title);
+    var p = el('p', { id: 'cc-body' }, T.body + ' ');
+    var a = el('a', { href: CONFIG.policyUrl }, T.policy); p.appendChild(a);
+    var actions = el('div', { 'class': 'cc-actions' });
+    var reject = el('button', { type: 'button', 'class': 'cc-btn' }, T.reject);
+    var custom = el('button', { type: 'button', 'class': 'cc-btn cc-secondary' }, T.customize);
+    var accept = el('button', { type: 'button', 'class': 'cc-btn' }, T.accept);   // same style as Reject: equal weight
+    var close = el('button', { type: 'button', 'class': 'cc-close', 'aria-label': T.close }, '×');
+    reject.addEventListener('click', function () { apply(all(false), 'reject_all'); });
+    accept.addEventListener('click', function () { apply(all(true), 'accept_all'); });
+    custom.addEventListener('click', openSettings);
+    close.addEventListener('click', function () { apply(all(false), 'close_x'); });
+    bannerEl.addEventListener('keydown', function (e) { if (e.key === 'Escape') apply(all(false), 'escape'); });
+    actions.append(reject, custom, accept);
+    bannerEl.append(close, h, p, actions);
+    document.body.prepend(bannerEl);  // early in the tab order
+    bannerEl.focus({ preventScroll: true });
+  }
+
+  function hideBanner() {
+    if (!bannerEl) return;
+    bannerEl.remove(); bannerEl = null;
+    if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  }
+
+  function openSettings() {
+    var current = (readConsent() || {}).c || all(false);
+    if (dialogEl) dialogEl.remove();
+    dialogEl = el('dialog', { 'class': 'cc-dialog', 'aria-labelledby': 'cc-dtitle' });
+    var form = el('form', { method: 'dialog' });
+    var x = el('button', { type: 'button', 'class': 'cc-close', 'aria-label': T.closeDialog }, '×');
+    x.addEventListener('click', function () { dialogEl.close(); if (!readConsent()) showBanner(); });
+    form.append(x, el('h2', { id: 'cc-dtitle' }, T.dialogTitle));
+    var pol = el('p', {}, ''); pol.appendChild(el('a', { href: CONFIG.policyUrl }, T.policy)); form.appendChild(pol);
+    if (gpc) form.appendChild(el('p', { 'class': 'cc-note' }, T.gpc));
+    ['necessary'].concat(CATS).forEach(function (k) {
+      var wrap = el('div', { 'class': 'cc-cat' });
+      var label = el('label');
+      var input = el('input', { type: 'checkbox', name: k });
+      if (k === 'necessary') { input.checked = true; input.disabled = true; } else { input.checked = !!current[k]; }
+      label.append(input, document.createTextNode(T.cat[k][0]));
+      wrap.append(label, el('p', {}, T.cat[k][1]));
+      form.appendChild(wrap);
+    });
+    var actions = el('div', { 'class': 'cc-actions' });
+    var reject = el('button', { type: 'button', 'class': 'cc-btn' }, T.reject);
+    var save = el('button', { type: 'submit', 'class': 'cc-btn cc-secondary' }, T.save);
+    var accept = el('button', { type: 'button', 'class': 'cc-btn' }, T.accept);
+    reject.addEventListener('click', function () { apply(all(false), 'reject_all'); });
+    accept.addEventListener('click', function () { apply(all(true), 'accept_all_settings'); });  // with GPC, marketing only by ticking it
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var c = {}; CATS.forEach(function (k) { c[k] = form.elements[k].checked; });
+      apply(c, 'custom');
+    });
+    actions.append(reject, save, accept);
+    form.appendChild(actions);
+    dialogEl.appendChild(form);
+    dialogEl.addEventListener('cancel', function () { if (!readConsent()) showBanner(); });  // Escape in settings: back to the banner if no choice yet
+    document.body.appendChild(dialogEl);
+    hideBanner();
+    dialogEl.showModal();  // native focus trap, Escape to close, focus returns to the opener
+  }
+
+  window.openCookieSettings = openSettings;
+  window.getCookieConsent = function () { var c = readConsent(); return c ? c.c : null; };
+
+  function init() {
+    var c = readConsent();
+    if (c) { updateGoogleConsent(c.c); activateScripts(c.c); }
+    else { activateScripts(all(false)); showBanner(); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>

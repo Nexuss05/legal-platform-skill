@@ -1,0 +1,22 @@
+{
+  "name": "legal-platform",
+  "version": "1.0.0",
+  "description": "Make websites, web apps, SaaS, CRMs and mobile apps legally publishable: compliance audit with file-level evidence, privacy policy, terms, cookie banner and consent, marketing consent and unsubscribe, retention, data rights, accessibility, dark patterns, licences and honest claims.",
+  "author": { "name": "Nexuss05", "url": "https://github.com/Nexuss05" },
+  "homepage": "https://github.com/Nexuss05/legal-platform-skill",
+  "repository": "https://github.com/Nexuss05/legal-platform-skill",
+  "license": "MIT",
+  "keywords": ["legal", "compliance", "gdpr", "ccpa", "eprivacy", "cookie-consent", "privacy-policy", "terms-of-service", "accessibility", "wcag", "eaa", "dsa", "ai-act", "licenses"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Legal Platform",
+    "shortDescription": "Make sites and apps legally publishable",
+    "longDescription": "Takes a website, web app, SaaS, CRM, e-commerce store, marketplace or mobile app to a legally publishable state: compliance audit with file-level findings, privacy policy, terms, cookie banner that blocks trackers until consent, imprint, separate marketing consent and one-click unsubscribe, retention schedule, data export and deletion, WCAG 2.2 accessibility, no dark patterns, licence and logo checks, honest security and AI claims.",
+    "developerName": "Nexuss05",
+    "category": "Coding",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/Nexuss05/legal-platform-skill",
+    "defaultPrompt": ["Check that this site is legal to publish and fix what's missing."],
+    "brandColor": "#7C48FF"
+  }
+}
