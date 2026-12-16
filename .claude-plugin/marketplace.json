@@ -3,14 +3,14 @@
   "owner": { "name": "Nexuss05", "url": "https://github.com/Nexuss05" },
   "metadata": {
     "description": "Claude Code skill for making websites, apps, SaaS and CRMs legally publishable.",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "plugins": [
     {
       "name": "legal-platform",
       "source": "./",
       "description": "Privacy policy, terms, cookie banner, consent, unsubscribe, retention, data rights, accessibility, dark patterns, licences and honest claims: audit and fix before launch.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": { "name": "Nexuss05" },
       "homepage": "https://github.com/Nexuss05/legal-platform-skill",
       "license": "MIT",

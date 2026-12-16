@@ -1,6 +1,6 @@
 {
   "name": "legal-platform",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Make websites, web apps, SaaS, CRMs and mobile apps legally publishable: compliance audit with file-level evidence, privacy policy, terms, cookie banner and consent, marketing consent and unsubscribe, retention, data rights, accessibility, dark patterns, licences and honest claims.",
   "author": { "name": "Nexuss05", "url": "https://github.com/Nexuss05" },
   "homepage": "https://github.com/Nexuss05/legal-platform-skill",

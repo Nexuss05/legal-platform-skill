@@ -137,6 +137,21 @@ For assistants that don't read skill folders, download **[`dist/legal-platform.m
 
 The helper scripts need a tool that can run code; without them, the single file explains how to do the same checks by hand.
 
+### Updating
+
+Only the plugin installs (options A and D) can update themselves. Every other install is a fixed copy of the version you downloaded, so repeat the install when a new version is out:
+
+| Installed with | How to update |
+|---|---|
+| A: Claude Code plugin | `/plugin marketplace update` |
+| B: copied folder | `git pull` in the clone, then copy `skills/legal-platform` again |
+| C: Claude.ai zip | download the new `legal-platform.zip` from the [latest release](https://github.com/Nexuss05/legal-platform-skill/releases/latest) and upload it in place of the old one |
+| D: Codex plugin | update it from `/plugins` in Codex |
+| E: `skills` CLI or manual copy | run the same `npx skills add` command again, or copy the folder again |
+| F: single file | download `dist/legal-platform.md` again and replace the old file |
+
+To hear about new versions, use **Watch → Custom → Releases** on this repository. Each release lists what changed.
+
 ## Use it
 
 <p align="center"><img src="assets/use-it.png" alt="Example chat: asking Claude whether the site can go live; the skill replies with a legal audit and three fixes with file and line" width="100%"></p>
@@ -153,7 +168,11 @@ Just ask, for example:
 
 The skill loads automatically when it fits the request. You can also call it directly: `/legal-platform` (as a plugin: `/legal-platform:legal-platform`).
 
-On first use Claude asks for your **defaults**: legal entity and address, company register and VAT number, privacy contact, DPO or EU/UK representative, lead authority, target countries, languages, processors and governing law. Put them in your `CLAUDE.md` or let Claude remember them, so you're only asked once. The skill itself contains no personal data.
+On first use Claude asks for your **defaults**: legal entity and address, company register and VAT number, privacy contact, DPO or EU/UK representative, lead authority, target countries, languages, processors and governing law. Claude then asks where to keep them, so you're only asked once:
+- data your site must show anyway (company name, registered office, VAT number, privacy email) can go in the project's `CLAUDE.md` or `AGENTS.md`;
+- personal data, such as a sole trader's home address, tax code or personal phone, stays **out of the repository**: in Claude's memory, in your user-level `~/.claude/CLAUDE.md`, or in a `legal-defaults.local.md` file excluded from git.
+
+Project files usually get committed, and in a public repository anyone can read them, even after you delete them (git history keeps them). The skill itself contains no personal data.
 
 ### What Claude will *not* do on its own
 

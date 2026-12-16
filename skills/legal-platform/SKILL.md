@@ -34,7 +34,12 @@ Templates in `templates/`: privacy policy, terms of service, cookie policy, lega
 
 ## Your defaults (fill in once)
 
-Before the first use, ask the user for these and remember them (agent memory, `CLAUDE.md`, `AGENTS.md` or your agent's rules file). Never guess them, and never invent company data.
+Before the first use, look for saved defaults (agent memory, `CLAUDE.md`, `AGENTS.md`, `legal-defaults.local.md`); ask only for what's missing. Never guess them, and never invent company data.
+
+Then offer to save them, and **ask where**, because project files usually end up in git and a public repository publishes them (git history keeps them even after deletion):
+- **Public by law** (company name and legal form, registered office, register and VAT number, privacy email): fine in a committed `CLAUDE.md` / `AGENTS.md` if the user wants.
+- **Personal or internal** (a sole trader's or freelancer's home address, tax code, personal phone or email, a DPO's private contact, unsigned contracts): never in a tracked file. Use the agent's memory, the user-level instructions (e.g. `~/.claude/CLAUDE.md`, not the project one), or `legal-defaults.local.md` at the project root after adding it to `.gitignore` and checking `git check-ignore legal-defaults.local.md` confirms it is ignored.
+- Before writing to any project file, check whether it is tracked (`git ls-files --error-unmatch <file>`) and tell the user if the repository is public.
 
 | Key | Example |
 |---|---|
